@@ -1,0 +1,381 @@
+<meta name='viewport' content='width=device-width, initial-scale=1'/><!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Student GK Quiz</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap');
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #e0c3fc 0%, #8ec5fc 100%);
+            margin: 0;
+            padding: 15px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .card {
+            background: #ffffff;
+            width: 100%;
+            max-width: 450px;
+            border-radius: 16px;
+            box-shadow: 0 12px 30px rgba(0,0,0,0.15);
+            padding: 25px 20px;
+            box-sizing: border-box;
+        }
+        .hidden { display: none !important; }
+        h2 { text-align: center; color: #2c3e50; margin-bottom: 20px; font-size: 24px; font-weight: 600;}
+        
+        /* Inputs */
+        input[type="text"], input[type="password"] {
+            width: 100%;
+            padding: 14px 15px;
+            margin: 10px 0;
+            border: 2px solid #e4e9f2;
+            border-radius: 10px;
+            font-size: 15px;
+            box-sizing: border-box;
+            outline: none;
+            transition: 0.3s;
+            background-color: #f8f9fa;
+        }
+        input:focus { border-color: #4facfe; background-color: #fff; }
+        
+        /* Buttons */
+        .btn {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            color: white;
+            cursor: pointer;
+            margin-top: 15px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        .btn-start { background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%); }
+        .btn-submit { background: linear-gradient(135deg, #ff416c 0%, #ff4b2b 100%); }
+        .btn-action { background: linear-gradient(135deg, #36D1DC 0%, #5B86E5 100%); margin-top: 10px; }
+        .btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,0.15); }
+        .btn:active { transform: scale(0.98); }
+        
+        /* Quiz Header */
+        .header-info {
+            display: flex;
+            justify-content: space-between;
+            background: #f1f2f6;
+            padding: 12px 15px;
+            border-radius: 10px;
+            font-weight: 600;
+            color: #ff4757;
+            margin-bottom: 20px;
+            border-left: 5px solid #ff4757;
+        }
+        .attempt-badge { color: #2ed573; }
+
+        /* Questions */
+        .question-box { margin-bottom: 25px; }
+        .q-hi { font-size: 19px; font-weight: 600; color: #2f3542; margin-bottom: 5px; line-height: 1.4;}
+        .q-en { font-size: 15px; color: #747d8c; margin-bottom: 18px; font-style: italic; }
+        
+        /* Option Styling */
+        .option-label {
+            display: flex;
+            align-items: flex-start;
+            background: #ffffff;
+            padding: 15px;
+            margin-bottom: 12px;
+            border-radius: 10px;
+            border: 2px solid #e4e9f2;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+            word-wrap: break-word;
+            width: 100%;
+            box-sizing: border-box;
+        }
+        .option-label:hover { border-color: #4facfe; transform: translateY(-1px); }
+        
+        .option-label.selected {
+            background: #f0f8ff;
+            border-color: #007bff;
+            box-shadow: 0 4px 12px rgba(0, 123, 255, 0.15);
+        }
+        
+        input[type="radio"] {
+            transform: scale(1.3);
+            margin-right: 12px;
+            margin-top: 3px;
+            accent-color: #007bff;
+            flex-shrink: 0;
+            cursor: pointer;
+        }
+        
+        .option-text {
+            flex: 1;
+            font-size: 15px;
+            font-weight: 500;
+            color: #34495e;
+            line-height: 1.4;
+        }
+        
+        /* Navigation */
+        .nav-grid { display: flex; gap: 12px; margin-top: 25px; }
+        .btn-nav { background: #57606f; flex: 1; margin-top: 0; box-shadow: none;}
+        .btn-nav:hover { background: #2f3542; }
+        
+        /* Result */
+        .result-circle {
+            width: 130px; height: 130px;
+            border-radius: 50%;
+            background: #ffffff;
+            border: 6px solid #2ed573;
+            display: flex;
+            flex-direction: column;
+            align-items: center; justify-content: center;
+            color: #2ed573; margin: 0 auto 20px auto;
+            box-shadow: 0 10px 20px rgba(46, 213, 115, 0.2);
+        }
+        .result-score { font-size: 32px; font-weight: bold; }
+        .result-text-small { font-size: 14px; color: #747d8c; }
+    </style>
+</head>
+<body>
+
+    <div class="card" id="loginScreen">
+        <h2>👨‍🎓 Student Login</h2>
+        <input type="text" id="studentName" placeholder="Student Name (छात्र का नाम)" required>
+        <input type="text" id="studentClass" placeholder="Class (कक्षा)" required>
+        <input type="password" id="studentPassword" placeholder="Password (पासवर्ड)" required>
+        <button class="btn btn-start" onclick="startQuiz()">Start Quiz 🚀</button>
+    </div>
+
+    <div class="card hidden" id="quizScreen">
+        <div class="header-info">
+            <span id="timerDisplay">⏱️ 60:00</span>
+            <span class="attempt-badge" id="attemptedDisplay">✅ 0/50</span>
+        </div>
+        
+        <div id="questionContainer" class="question-box"></div>
+
+        <div class="nav-grid">
+            <button class="btn btn-nav" id="prevBtn" onclick="changeQuestion(-1)">⬅️ Prev</button>
+            <button class="btn btn-nav" id="nextBtn" onclick="changeQuestion(1)">Next ➡️</button>
+        </div>
+        <button class="btn btn-submit" onclick="submitQuiz()">Submit Quiz ✔️</button>
+    </div>
+
+    <div class="card hidden" id="resultScreen">
+        <h2>🎉 Quiz Completed!</h2>
+        <div class="result-circle">
+            <span class="result-score" id="scoreCircle">0</span>
+            <span class="result-text-small">Out of 50</span>
+        </div>
+        <h3 style="text-align:center; color:#2c3e50; margin-bottom: 25px;" id="resultName"></h3>
+        
+        <button class="btn btn-start" onclick="downloadPDF()">📄 Download PDF Result</button>
+        <button class="btn btn-action" onclick="shareResult()">📲 Share with Teacher</button>
+    </div>
+
+    <script>
+        // पूरे 50 अलग-अलग असली सवालों का डेटाबेस
+        const questions = [
+            { hi: "1. भारत की खोज किसने की थी?", en: "1. Who discovered India?", opts: ["कोलंबस / Columbus", "वास्कोडिगामा / Vasco da Gama", "अकबर / Akbar", "बाबर / Babur"], ans: 1 },
+            { hi: "2. 'करो या मरो' का नारा किसने दिया?", en: "2. Who gave 'Do or Die' slogan?", opts: ["सुभाष चंद्र बोस / S. C. Bose", "भगत सिंह / Bhagat Singh", "महात्मा गांधी / M. Gandhi", "जवाहरलाल नेहरू / J. Nehru"], ans: 2 },
+            { hi: "3. जल का रासायनिक सूत्र क्या है?", en: "3. What is the chemical formula of water?", opts: ["CO2", "O2", "H2O", "NaCl"], ans: 2 },
+            { hi: "4. मतदान करने की न्यूनतम आयु क्या है?", en: "4. Minimum age to vote?", opts: ["16 वर्ष / 16 years", "18 वर्ष / 18 years", "21 वर्ष / 21 years", "25 वर्ष / 25 years"], ans: 1 },
+            { hi: "5. सौरमंडल का सबसे बड़ा ग्रह कौन-सा है?", en: "5. Largest planet in solar system?", opts: ["पृथ्वी / Earth", "मंगल / Mars", "शनि / Saturn", "बृहस्पति / Jupiter"], ans: 3 },
+            { hi: "6. भारत का राष्ट्रीय पशु कौन-सा है?", en: "6. National animal of India?", opts: ["शेर / Lion", "बाघ / Tiger", "हाथी / Elephant", "मोर / Peacock"], ans: 1 },
+            { hi: "7. भारत की राजधानी क्या है?", en: "7. What is the capital of India?", opts: ["मुंबई / Mumbai", "नई दिल्ली / New Delhi", "कोलकाता / Kolkata", "चेन्नई / Chennai"], ans: 1 },
+            { hi: "8. विश्व का सबसे ऊँचा पर्वत शिखर कौन-सा है?", en: "8. Highest mountain peak in the world?", opts: ["माउंट एवरेस्ट / Mt. Everest", "K2", "कंचनजंघा / Kangchenjunga", "मकालू / Makalu"], ans: 0 },
+            { hi: "9. हमारे शरीर में कितनी हड्डियाँ होती हैं?", en: "9. How many bones are in human body?", opts: ["200", "206", "212", "218"], ans: 1 },
+            { hi: "10. भारत के पहले प्रधानमंत्री कौन थे?", en: "10. First Prime Minister of India?", opts: ["जवाहरलाल नेहरू / J. Nehru", "लाल बहादुर शास्त्री / L. B. Shastri", "इंदिरा गांधी / Indira Gandhi", "राजीव गांधी / Rajiv Gandhi"], ans: 0 },
+            { hi: "11. 'गुलाबी शहर' किसे कहा जाता है?", en: "11. Which is called 'Pink City'?", opts: ["जयपुर / Jaipur", "उदयपुर / Udaipur", "जोधपुर / Jodhpur", "आगरा / Agra"], ans: 0 },
+            { hi: "12. क्षेत्रफल की दृष्टि से भारत का सबसे बड़ा राज्य कौन-सा है?", en: "12. Largest state of India by area?", opts: ["उत्तर प्रदेश / UP", "मध्य प्रदेश / MP", "राजस्थान / Rajasthan", "महाराष्ट्र / Maharashtra"], ans: 2 },
+            { hi: "13. सबसे हल्का तत्व (गैस) कौन-सा है?", en: "13. Lightest element (gas)?", opts: ["ऑक्सीजन / Oxygen", "नाइट्रोजन / Nitrogen", "हाइड्रोजन / Hydrogen", "हीलियम / Helium"], ans: 2 },
+            { hi: "14. कंप्यूटर का 'मस्तिष्क' किसे कहते हैं?", en: "14. Brain of computer is called?", opts: ["Monitor", "Keyboard", "CPU", "Mouse"], ans: 2 },
+            { hi: "15. भारत का राष्ट्रीय खेल कौन-सा है?", en: "15. National game of India?", opts: ["क्रिकेट / Cricket", "हॉकी / Hockey", "कबड्डी / Kabaddi", "फुटबॉल / Football"], ans: 1 },
+            { hi: "16. विटामिन C की कमी से कौन-सा रोग होता है?", en: "16. Disease caused by Vitamin C deficiency?", opts: ["रतौंधी / Night blindness", "स्कर्वी / Scurvy", "एनीमिया / Anemia", "रिकेट्स / Rickets"], ans: 1 },
+            { hi: "17. पृथ्वी का सबसे निकटतम तारा कौन-सा है?", en: "17. Nearest star to Earth?", opts: ["सूर्य / Sun", "ध्रुव तारा / Pole Star", "सिरियस / Sirius", "मंगल / Mars"], ans: 0 },
+            { hi: "18. भारत का राष्ट्रीय पक्षी कौन-सा है?", en: "18. National bird of India?", opts: ["कबूतर / Pigeon", "मोर / Peacock", "तोता / Parrot", "हंस / Swan"], ans: 1 },
+            { hi: "19. दुनिया का सबसे बड़ा महासागर कौन-सा है?", en: "19. Largest ocean in the world?", opts: ["हिंद महासागर / Indian", "प्रशांत महासागर / Pacific", "अटलांटिक / Atlantic", "आर्कटिक / Arctic"], ans: 1 },
+            { hi: "20. भारत के राष्ट्रगान को गाने में कितना समय लगता है?", en: "20. Time taken to sing National Anthem?", opts: ["50 सेकंड / 50 sec", "52 सेकंड / 52 sec", "55 सेकंड / 55 sec", "60 सेकंड / 60 sec"], ans: 1 },
+            { hi: "21. 'सत्यार्थ प्रकाश' पुस्तक किसने लिखी?", en: "21. Who wrote 'Satyarth Prakash'?", opts: ["स्वामी विवेकानंद / Swami Vivekananda", "स्वामी दयानंद सरस्वती / Swami Dayananda", "तुलसीदास / Tulsidas", "कबीर / Kabir"], ans: 1 },
+            { hi: "22. शिक्षक दिवस (Teacher's Day) कब मनाया जाता है?", en: "22. When is Teacher's Day celebrated?", opts: ["5 सितंबर / 5 Sept", "14 नवंबर / 14 Nov", "2 अक्टूबर / 2 Oct", "15 अगस्त / 15 Aug"], ans: 0 },
+            { hi: "23. भारत की सबसे लंबी नदी कौन-सी है?", en: "23. Longest river in India?", opts: ["यमुना / Yamuna", "ब्रह्मपुत्र / Brahmaputra", "गंगा / Ganga", "गोदावरी / Godavari"], ans: 2 },
+            { hi: "24. सूर्य के प्रकाश से हमें कौन-सा विटामिन मिलता है?", en: "24. Which vitamin we get from sunlight?", opts: ["Vitamin A", "Vitamin B", "Vitamin C", "Vitamin D"], ans: 3 },
+            { hi: "25. भारत के प्रथम राष्ट्रपति कौन थे?", en: "25. First President of India?", opts: ["डॉ. सर्वपल्ली राधाकृष्णन / Dr. S. Radhakrishnan", "डॉ. राजेंद्र प्रसाद / Dr. Rajendra Prasad", "वी. वी. गिरि / V. V. Giri", "ज़ाकिर हुसैन / Zakir Husain"], ans: 1 },
+            { hi: "26. बर्फ का पिघलना कौन-सा परिवर्तन है?", en: "26. Melting of ice is which change?", opts: ["भौतिक / Physical", "रासायनिक / Chemical", "जैविक / Biological", "इनमें से कोई नहीं / None"], ans: 0 },
+            { hi: "27. मानव हृदय में कितने कक्ष (Chambers) होते हैं?", en: "27. How many chambers in human heart?", opts: ["2", "3", "4", "5"], ans: 2 },
+            { hi: "28. 'वंदे मातरम' के रचयिता कौन हैं?", en: "28. Who wrote 'Vande Mataram'?", opts: ["रवींद्रनाथ टैगोर / R. Tagore", "बंकिम चंद्र चटर्जी / B. C. Chatterjee", "महात्मा गांधी / M. Gandhi", "सुभाष चंद्र बोस / S. C. Bose"], ans: 1 },
+            { hi: "29. वायुमंडल में सबसे अधिक कौन-सी गैस है?", en: "29. Most abundant gas in atmosphere?", opts: ["ऑक्सीजन / Oxygen", "कार्बन डाइऑक्साइड / CO2", "नाइट्रोजन / Nitrogen", "ऑर्गन / Argon"], ans: 2 },
+            { hi: "30. लाल ग्रह (Red Planet) किसे कहते हैं?", en: "30. Which is called Red Planet?", opts: ["बुध / Mercury", "शुक्र / Venus", "मंगल / Mars", "बृहस्पति / Jupiter"], ans: 2 },
+            { hi: "31. सबसे कठोर पदार्थ (Hardest substance) कौन-सा है?", en: "31. Hardest substance?", opts: ["लोहा / Iron", "सोना / Gold", "हीरा / Diamond", "प्लेटिनम / Platinum"], ans: 2 },
+            { hi: "32. ध्वनि की गति सबसे अधिक किसमें होती है?", en: "32. Speed of sound is maximum in?", opts: ["हवा / Air", "पानी / Water", "ठोस (स्टील) / Solid (Steel)", "निर्वात / Vacuum"], ans: 2 },
+            { hi: "33. कोशिका का पावर हाउस किसे कहा जाता है?", en: "33. Powerhouse of the cell?", opts: ["नाभिक / Nucleus", "राइबोसोम / Ribosome", "माइटोकॉन्ड्रिया / Mitochondria", "लाइसोसोम / Lysosome"], ans: 2 },
+            { hi: "34. भारत का राष्ट्रीय फूल कौन-सा है?", en: "34. National flower of India?", opts: ["गुलाब / Rose", "कमल / Lotus", "गेंदा / Marigold", "चमेली / Jasmine"], ans: 1 },
+            { hi: "35. रामायण के रचयिता कौन हैं?", en: "35. Author of Ramayana?", opts: ["वेदव्यास / Ved Vyas", "वाल्मीकि / Valmiki", "तुलसीदास / Tulsidas", "कालिदास / Kalidas"], ans: 1 },
+            { hi: "36. महाभारत के रचयिता कौन हैं?", en: "36. Author of Mahabharata?", opts: ["वेदव्यास / Ved Vyas", "वाल्मीकि / Valmiki", "चाणक्य / Chanakya", "सूरदास / Surdas"], ans: 0 },
+            { hi: "37. विश्व में कुल कितने महाद्वीप हैं?", en: "37. Total continents in the world?", opts: ["5", "6", "7", "8"], ans: 2 },
+            { hi: "38. सबसे छोटा महाद्वीप कौन-सा है?", en: "38. Smallest continent?", opts: ["यूरोप / Europe", "ऑस्ट्रेलिया / Australia", "अंटार्कटिका / Antarctica", "दक्षिण अमेरिका / South America"], ans: 1 },
+            { hi: "39. मानव रक्त का लाल रंग किसके कारण होता है?", en: "39. Red color of human blood is due to?", opts: ["प्लाज्मा / Plasma", "हीमोग्लोबिन / Hemoglobin", "प्लेटलेट्स / Platelets", "WBC"], ans: 1 },
+            { hi: "40. पेड़-पौधे कौन-सी गैस ग्रहण करते हैं?", en: "40. Which gas do plants breathe in?", opts: ["ऑक्सीजन / Oxygen", "नाइट्रोजन / Nitrogen", "कार्बन डाइऑक्साइड / CO2", "हाइड्रोजन / Hydrogen"], ans: 2 },
+            { hi: "41. भारत की मु्द्रा (Currency) क्या है?", en: "41. Currency of India?", opts: ["डॉलर / Dollar", "रुपया / Rupee", "पाउंड / Pound", "यूरो / Euro"], ans: 1 },
+            { hi: "42. 'लौह पुरुष' (Iron Man) के नाम से किसे जाना जाता है?", en: "42. Who is known as Iron Man of India?", opts: ["भगत सिंह / Bhagat Singh", "सरदार वल्लभभाई पटेल / Sardar Patel", "लाला लाजपत राय / Lala Lajpat Rai", "शिवाजी / Shivaji"], ans: 1 },
+            { hi: "43. पत्तियों का रंग हरा क्यों होता है?", en: "43. Why are leaves green?", opts: ["क्लोरोफिल / Chlorophyll", "पानी / Water", "धूप / Sunlight", "हवा / Air"], ans: 0 },
+            { hi: "44. भारत में कुल कितने राज्य हैं (वर्तमान में)?", en: "44. Total states in India (currently)?", opts: ["27", "28", "29", "30"], ans: 1 },
+            { hi: "45. सूर्य किस दिशा में उगता है?", en: "45. In which direction does the Sun rise?", opts: ["पूरब / East", "पश्चिम / West", "उत्तर / North", "दक्षिण / South"], ans: 0 },
+            { hi: "46. सबसे तेज दौड़ने वाला जानवर कौन-सा है?", en: "46. Fastest running animal?", opts: ["शेर / Lion", "बाघ / Tiger", "चीता / Cheetah", "हिरण / Deer"], ans: 2 },
+            { hi: "47. दुनिया का सबसे बड़ा स्तनधारी (Mammal) जीव?", en: "47. Largest mammal in the world?", opts: ["हाथी / Elephant", "जिराफ / Giraffe", "ब्लू व्हेल / Blue Whale", "शार्क / Shark"], ans: 2 },
+            { hi: "48. स्वतंत्र भारत के प्रथम गवर्नर-जनरल कौन थे?", en: "48. First Governor-General of free India?", opts: ["लॉर्ड माउंटबेटन / Lord Mountbatten", "सी. राजगोपालाचारी / C. Rajagopalachari", "लॉर्ड कर्जन / Lord Curzon", "लॉर्ड डलहौजी / Lord Dalhousie"], ans: 0 },
+            { hi: "49. बिजली के बल्ब का फिलामेंट किस धातु का बना होता है?", en: "49. Filament of electric bulb is made of?", opts: ["तांबा / Copper", "लोहा / Iron", "टंगस्टन / Tungsten", "चांदी / Silver"], ans: 2 },
+            { hi: "50. दूरबीन (Telescope) का आविष्कार किसने किया?", en: "50. Who invented Telescope?", opts: ["न्यूटन / Newton", "गैलीलियो / Galileo", "आइंस्टीन / Einstein", "एडिसन / Edison"], ans: 1 }
+        ];
+
+        let currentQ = 0;
+        let answers = {};
+        let timer;
+        let timeLeft = 3600; // 1 Hour
+
+        function startQuiz() {
+            const name = document.getElementById("studentName").value.trim();
+            const cls = document.getElementById("studentClass").value.trim();
+            const pass = document.getElementById("studentPassword").value.trim();
+
+            if (!name || !cls || !pass) {
+                return alert("कृपया सभी जानकारी भरें! (Please fill all details)");
+            }
+
+            // पासवर्ड वेरिफिकेशन लॉजिक (Password Check)
+            if (pass !== "0095") {
+                return alert("❌ गलत पासवर्ड! कृपया सही पासवर्ड दर्ज करें। (Incorrect Password!)");
+            }
+
+            document.getElementById("loginScreen").classList.add("hidden");
+            document.getElementById("quizScreen").classList.remove("hidden");
+            
+            showQuestion(currentQ);
+            
+            timer = setInterval(() => {
+                timeLeft--;
+                let m = Math.floor(timeLeft / 60);
+                let s = timeLeft % 60;
+                document.getElementById("timerDisplay").innerText = `⏱️ ${m}:${s < 10 ? '0'+s : s}`;
+
+                if (timeLeft <= 0) {
+                    clearInterval(timer);
+                    alert("समय समाप्त! आपका टेस्ट अपने आप सबमिट हो रहा है। (Time is up!)");
+                    submitQuiz();
+                }
+            }, 1000);
+        }
+
+        function showQuestion(index) {
+            const q = questions[index];
+            let html = `
+                <div class="q-hi">${q.hi}</div>
+                <div class="q-en">${q.en}</div>
+            `;
+            
+            q.opts.forEach((opt, i) => {
+                let isSelected = answers[index] === i;
+                let checked = isSelected ? "checked" : "";
+                let selectedClass = isSelected ? "selected" : "";
+                
+                html += `
+                <label class="option-label ${selectedClass}" onclick="saveAnswer(${index}, ${i})">
+                    <input type="radio" name="q${index}" ${checked}> 
+                    <span class="option-text">${opt}</span>
+                </label>`;
+            });
+            
+            document.getElementById("questionContainer").innerHTML = html;
+            document.getElementById("prevBtn").style.visibility = index === 0 ? "hidden" : "visible";
+            document.getElementById("nextBtn").style.visibility = index === questions.length - 1 ? "hidden" : "visible";
+            document.getElementById("attemptedDisplay").innerText = `✅ ${Object.keys(answers).length}/50`;
+        }
+
+        function saveAnswer(qIndex, optIndex) {
+            answers[qIndex] = optIndex;
+            showQuestion(currentQ);
+        }
+
+        function changeQuestion(step) {
+            currentQ += step;
+            showQuestion(currentQ);
+        }
+
+        function submitQuiz() {
+            clearInterval(timer);
+            document.getElementById("quizScreen").classList.add("hidden");
+            document.getElementById("resultScreen").classList.remove("hidden");
+
+            let score = 0;
+            questions.forEach((q, i) => { if (answers[i] === q.ans) score++; });
+
+            document.getElementById("scoreCircle").innerText = score;
+            document.getElementById("resultName").innerText = "👨‍🎓 " + document.getElementById("studentName").value;
+        }
+
+        function downloadPDF() {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            const name = document.getElementById("studentName").value;
+            const cls = document.getElementById("studentClass").value;
+            
+            let score = 0;
+            questions.forEach((q, i) => { if (answers[i] === q.ans) score++; });
+
+            doc.setFontSize(22);
+            doc.setTextColor(220, 53, 69);
+            doc.text("A K Khan 841424", 105, 20, null, null, "center");
+            
+            doc.setFontSize(14);
+            doc.setTextColor(0, 0, 0);
+            doc.text(`Student Name: ${name}`, 20, 40);
+            doc.text(`Class: ${cls}`, 20, 50);
+            doc.text(`Total Questions: ${questions.length}`, 20, 60);
+            doc.text(`Attempted: ${Object.keys(answers).length}`, 20, 70);
+            doc.text(`Final Score: ${score} out of ${questions.length}`, 20, 80);
+            
+            doc.setLineWidth(0.5);
+            doc.line(20, 90, 190, 90);
+            
+            doc.setFontSize(12);
+            let y = 100;
+            for (let i = 0; i < questions.length; i++) {
+                let status = "Not Attempted";
+                if (answers[i] !== undefined) {
+                    status = (answers[i] === questions[i].ans) ? "Correct" : "Incorrect";
+                }
+                doc.text(`Q${i+1}: ${status}`, 20, y);
+                y += 7;
+                if (y > 280) { doc.addPage(); y = 20; }
+            }
+
+            doc.save(`${name}_GK_Result.pdf`);
+        }
+
+        function shareResult() {
+            let score = 0;
+            questions.forEach((q, i) => { if (answers[i] === q.ans) score++; });
+            const name = document.getElementById("studentName").value;
+            
+            const msg = `🎓 *GK Quiz Result*\n\n*Name:* ${name}\n*Class:* ${document.getElementById("studentClass").value}\n*Score:* ${score}/50\n*Attempted:* ${Object.keys(answers).length}\n\nTeacher: A K Khan`;
+
+            if (navigator.share) {
+                navigator.share({ title: 'Quiz Result', text: msg })
+                .catch(err => console.log("Share failed", err));
+            } else {
+                window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`);
+            }
+        }
+    </script>
+</body>
+</html>
